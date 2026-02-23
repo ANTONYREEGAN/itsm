@@ -1,0 +1,43 @@
+version: "3.9"
+ 
+services:
+ 
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+ 
+  ollama:
+    image: ollama/ollama
+    ports:
+      - "11434:11434"
+ 
+  gateway:
+    build: ./gateway
+    depends_on:
+      - rabbitmq
+    ports:
+      - "8000:8000"
+ 
+  classifier:
+    build: ./classifier
+    depends_on:
+      - rabbitmq
+      - ollama
+ 
+  execution:
+    build: ./execution
+    depends_on:
+      - rabbitmq
+ 
+  validation:
+    build: ./validation
+    depends_on:
+      - rabbitmq
+ 
+  updater:
+    build: ./updater
+    depends_on:
+      - rabbitmq
+
